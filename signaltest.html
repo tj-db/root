@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PeerJS Connection Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f4f5f7;
+      color: #222;
+    }
+    .panel {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px #0001;
+    }
+    input, button {
+      padding: 11px;
+      font-size: 15px;
+      border-radius: 7px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    input { width: 100%; margin: 7px 0; }
+    button {
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      border: 0;
+    }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #messages {
+      height: 260px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 7px;
+      margin-bottom: 10px;
+      overflow-wrap: anywhere;
+    }
+    .message { margin: 8px 0; }
+    .system { color: #64748b; font-style: italic; }
+    .status { font-weight: bold; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+
+  <h1>PeerJS Connection Test</h1>
+
+  <div class="panel">
+    <h3>1. Signaling server</h3>
+    <p>Server: <code>signal.tjdb.online</code></p>
+    <p>Status: <span id="status" class="status">Connecting...</span></p>
+    <p>Your Peer ID:</p>
+    <input id="myId" readonly placeholder="Waiting for Peer ID...">
+    <button onclick="copyId()">Copy My ID</button>
+  </div>
+
+  <div class="panel">
+    <h3>2. Connect to another machine</h3>
+    <input id="remoteId" placeholder="Enter the other machine's Peer ID">
+    <button id="connectBtn" onclick="connectToPeer()" disabled>
+      Connect
+    </button>
+    <p id="connectionStatus">Not connected</p>
+  </div>
+
+  <div class="panel">
+    <h3>3. Messages</h3>
+    <div id="messages"></div>
+    <input id="messageInput" placeholder="Type a message..." disabled>
+    <button id="sendBtn" onclick="sendMessage()" disabled>
+      Send Message
+    </button>
+  </div>
+
+<script>
+  const peer = new Peer({
+    host: "signal.tjdb.online",
+    port: 443,
+    path: "/peerjs",
+    secure: true,
+    debug: 2
+  });
+
+  let connection = null;
+
+  const statusEl = document.getElementById("status");
+  const myIdEl = document.getElementById("myId");
+  const connectionStatus = document.getElementById("connectionStatus");
+  const messagesEl = document.getElementById("messages");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  function log(message, system = false) {
+    const div = document.createElement("div");
+    div.className = system ? "message system" : "message";
+    div.textContent = message;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  peer.on("open", id => {
+    myIdEl.value = id;
+    statusEl.textContent = "Connected to signaling server";
+    statusEl.style.color = "green";
+    document.getElementById("connectBtn").disabled = false;
+    log("Registered with signaling server. Your ID: " + id, true);
+  });
+
+  peer.on("connection", conn => {
+    log("Incoming connection from " + conn.peer, true);
+    setupConnection(conn);
+  });
+
+  peer.on("disconnected", () => {
+    statusEl.textContent = "Disconnected from signaling server";
+    statusEl.style.color = "orange";
+    log("Signaling connection lost. Attempting reconnect...", true);
+    peer.reconnect();
+  });
+
+  peer.on("error", err => {
+    log("PeerJS error: " + err.type + " - " + err.message, true);
+    console.error(err);
+  });
+
+  function connectToPeer() {
+    const remoteId = document.getElementById("remoteId").value.trim();
+
+    if (!remoteId) {
+      alert("Enter the other machine's Peer ID.");
+      return;
+    }
+
+    if (remoteId === peer.id) {
+      alert("You cannot connect to your own ID.");
+      return;
+    }
+
+    log("Connecting to " + remoteId + "...", true);
+
+    const conn = peer.connect(remoteId, {
+      reliable: true
+    });
+
+    setupConnection(conn);
+  }
+
+  function setupConnection(conn) {
+    if (connection && connection !== conn) {
+      connection.close();
+    }
+
+    connection = conn;
+
+    conn.on("open", () => {
+      connectionStatus.textContent = "Connected to " + conn.peer;
+      connectionStatus.style.color = "green";
+      messageInput.disabled = false;
+      sendBtn.disabled = false;
+      log("WebRTC connection established!", true);
+    });
+
+    conn.on("data", data => {
+      log("Peer: " + String(data));
+    });
+
+    conn.on("close", () => {
+      connectionStatus.textContent = "Connection closed";
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
+      log("Peer disconnected.", true);
+      if (connection === conn) connection = null;
+    });
+
+    conn.on("error", err => {
+      log("Connection error: " + err.message, true);
+      console.error(err);
+    });
+  }
+
+  function sendMessage() {
+    const message = messageInput.value.trim();
+
+    if (!message || !connection || !connection.open) return;
+
+    connection.send(message);
+    log("You: " + message);
+    messageInput.value = "";
+    messageInput.focus();
+  }
+
+  function copyId() {
+    if (myIdEl.value) {
+      navigator.clipboard.writeText(myIdEl.value)
+        .then(() => alert("Peer ID copied!"))
+        .catch(() => {
+          myIdEl.select();
+          document.execCommand("copy");
+        });
+    }
+  }
+
+  messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") sendMessage();
+  });
+
+  window.addEventListener("beforeunload", () => peer.destroy());
+</script>
+
+</body>
+</html>
