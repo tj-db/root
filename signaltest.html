@@ -4,12 +4,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PeerJS Connection Test</title>
+  <title>PeerJS Quick Test</title>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
   <style>
     body {
       font-family: system-ui, sans-serif;
-      max-width: 650px;
+      max-width: 600px;
       margin: 40px auto;
       padding: 20px;
       background: #f4f5f7;
@@ -23,20 +23,29 @@
       box-shadow: 0 2px 8px #0001;
     }
     input, button {
-      padding: 11px;
-      font-size: 15px;
+      padding: 12px;
+      font-size: 16px;
       border-radius: 7px;
       border: 1px solid #ccc;
       box-sizing: border-box;
     }
-    input { width: 100%; margin: 7px 0; }
+    input { width: 100%; margin: 8px 0; }
     button {
       cursor: pointer;
       background: #2563eb;
       color: white;
-      border: 0;
+      border: none;
     }
-    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+    #myId {
+      font-size: 32px;
+      font-weight: bold;
+      text-align: center;
+      letter-spacing: 8px;
+    }
     #messages {
       height: 260px;
       overflow-y: auto;
@@ -50,25 +59,30 @@
     .message { margin: 8px 0; }
     .system { color: #64748b; font-style: italic; }
     .status { font-weight: bold; }
-    code { overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
 
-  <h1>PeerJS Connection Test</h1>
+  <h1>PeerJS Quick Test</h1>
 
   <div class="panel">
-    <h3>1. Signaling server</h3>
-    <p>Server: <code>signal.tjdb.online</code></p>
-    <p>Status: <span id="status" class="status">Connecting...</span></p>
-    <p>Your Peer ID:</p>
-    <input id="myId" readonly placeholder="Waiting for Peer ID...">
-    <button onclick="copyId()">Copy My ID</button>
+    <h3>1. Your connection</h3>
+    <p>Server: signal.tjdb.online</p>
+    <p>Status: <span id="status">Connecting...</span></p>
+    <p>Your 4-digit ID:</p>
+    <input id="myId" readonly value="----">
   </div>
 
   <div class="panel">
     <h3>2. Connect to another machine</h3>
-    <input id="remoteId" placeholder="Enter the other machine's Peer ID">
+    <input
+      id="remoteId"
+      type="text"
+      inputmode="numeric"
+      maxlength="4"
+      pattern="[0-9]{4}"
+      placeholder="Enter 4-digit Peer ID"
+    >
     <button id="connectBtn" onclick="connectToPeer()" disabled>
       Connect
     </button>
@@ -76,16 +90,20 @@
   </div>
 
   <div class="panel">
-    <h3>3. Messages</h3>
+    <h3>3. Chat</h3>
     <div id="messages"></div>
     <input id="messageInput" placeholder="Type a message..." disabled>
     <button id="sendBtn" onclick="sendMessage()" disabled>
-      Send Message
+      Send
     </button>
   </div>
 
 <script>
-  const peer = new Peer({
+  const randomId = String(
+    Math.floor(1000 + Math.random() * 9000)
+  );
+
+  const peer = new Peer(randomId, {
     host: "signal.tjdb.online",
     port: 443,
     path: "/peerjs",
@@ -101,6 +119,7 @@
   const messagesEl = document.getElementById("messages");
   const messageInput = document.getElementById("messageInput");
   const sendBtn = document.getElementById("sendBtn");
+  const connectBtn = document.getElementById("connectBtn");
 
   function log(message, system = false) {
     const div = document.createElement("div");
@@ -110,11 +129,23 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
+  function setConnected(connected, remoteId = "") {
+    connectionStatus.textContent = connected
+      ? "Connected to " + remoteId
+      : "Not connected";
+
+    connectionStatus.style.color = connected ? "green" : "";
+
+    messageInput.disabled = !connected;
+    sendBtn.disabled = !connected;
+    connectBtn.disabled = !peer.open;
+  }
+
   peer.on("open", id => {
     myIdEl.value = id;
-    statusEl.textContent = "Connected to signaling server";
+    statusEl.textContent = "Connected";
     statusEl.style.color = "green";
-    document.getElementById("connectBtn").disabled = false;
+    connectBtn.disabled = false;
     log("Registered with signaling server. Your ID: " + id, true);
   });
 
@@ -124,31 +155,39 @@
   });
 
   peer.on("disconnected", () => {
-    statusEl.textContent = "Disconnected from signaling server";
+    statusEl.textContent = "Signaling disconnected";
     statusEl.style.color = "orange";
-    log("Signaling connection lost. Attempting reconnect...", true);
+    log("Signaling connection lost. Reconnecting...", true);
     peer.reconnect();
   });
 
   peer.on("error", err => {
     log("PeerJS error: " + err.type + " - " + err.message, true);
     console.error(err);
+
+    if (err.type === "unavailable-id") {
+      alert("That 4-digit ID is already in use. Refresh to get another ID.");
+    }
   });
 
   function connectToPeer() {
     const remoteId = document.getElementById("remoteId").value.trim();
 
-    if (!remoteId) {
-      alert("Enter the other machine's Peer ID.");
+    if (!/^\d{4}$/.test(remoteId)) {
+      alert("Please enter exactly 4 digits.");
       return;
     }
 
     if (remoteId === peer.id) {
-      alert("You cannot connect to your own ID.");
+      alert("You cannot connect to yourself!");
       return;
     }
 
+    if (connection) connection.close();
+
     log("Connecting to " + remoteId + "...", true);
+
+    connectBtn.disabled = true;
 
     const conn = peer.connect(remoteId, {
       reliable: true
@@ -165,10 +204,7 @@
     connection = conn;
 
     conn.on("open", () => {
-      connectionStatus.textContent = "Connected to " + conn.peer;
-      connectionStatus.style.color = "green";
-      messageInput.disabled = false;
-      sendBtn.disabled = false;
+      setConnected(true, conn.peer);
       log("WebRTC connection established!", true);
     });
 
@@ -177,11 +213,11 @@
     });
 
     conn.on("close", () => {
-      connectionStatus.textContent = "Connection closed";
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
       log("Peer disconnected.", true);
-      if (connection === conn) connection = null;
+      if (connection === conn) {
+        connection = null;
+        setConnected(false);
+      }
     });
 
     conn.on("error", err => {
@@ -201,22 +237,13 @@
     messageInput.focus();
   }
 
-  function copyId() {
-    if (myIdEl.value) {
-      navigator.clipboard.writeText(myIdEl.value)
-        .then(() => alert("Peer ID copied!"))
-        .catch(() => {
-          myIdEl.select();
-          document.execCommand("copy");
-        });
-    }
-  }
-
   messageInput.addEventListener("keydown", event => {
     if (event.key === "Enter") sendMessage();
   });
 
-  window.addEventListener("beforeunload", () => peer.destroy());
+  window.addEventListener("beforeunload", () => {
+    peer.destroy();
+  });
 </script>
 
 </body>
