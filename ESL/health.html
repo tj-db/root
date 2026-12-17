@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Is it good for your health?</title>
+<style>
+:root{
+  --ink:#2a1d33;
+  --muted:#7b6b86;
+  --red:#ee3b4a;
+  --red-dark:#a8182c;
+  --good:#22a05a;
+  --good-bg:#dff8e8;
+  --bad-bg:#ffe1e1;
+  --a:#2b6fe6;
+  --b:#f28c1e;
+  --gold:#ffcf3f;
+  --gold-edge:#e69b00;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  height:100dvh;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  color:var(--ink);
+  font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS",sans-serif;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.7) 0 90px,transparent 91px),
+    radial-gradient(circle at 88% 12%,rgba(255,255,255,.6) 0 120px,transparent 121px),
+    radial-gradient(circle at 70% 92%,rgba(255,255,255,.5) 0 150px,transparent 151px),
+    linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 45%,#fff3d6 100%);
+}
+header{
+  flex:none;
+  text-align:center;
+  padding:clamp(4px,1.2vh,12px) 10px 0;
+}
+.title{
+  margin:0;
+  font-size:clamp(1.3rem,5.2vh,3rem);
+  font-weight:900;
+  line-height:1.05;
+  color:#fff;
+  -webkit-text-stroke:1.5px var(--ink);
+  paint-order:stroke fill;
+  text-shadow:0 3px 0 var(--ink),0 6px 12px rgba(42,29,51,.25);
+  letter-spacing:1px;
+}
+.title .heart{
+  display:inline-block;
+  animation:beat 1.2s infinite;
+  -webkit-text-stroke:0;
+  text-shadow:none;
+}
+@keyframes beat{
+  0%,100%{transform:scale(1)}
+  15%{transform:scale(1.25)}
+  30%{transform:scale(1)}
+  45%{transform:scale(1.18)}
+}
+.row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:clamp(6px,1.4vh,12px);
+}
+#status{
+  margin:0;
+  padding:5px 18px;
+  border-radius:999px;
+  font-size:clamp(.95rem,2.4vh,1.2rem);
+  font-weight:800;
+  color:#fff;
+  background:var(--a);
+  border:3px solid var(--ink);
+  box-shadow:0 3px 0 var(--ink);
+  transition:background .3s;
+}
+#left{
+  margin:0;
+  font-size:.9rem;
+  font-weight:700;
+  color:var(--muted);
+}
+.reveal{
+  visibility:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-width:min(300px,92vw);
+  min-height:clamp(46px,8vh,72px);
+  padding:3px 18px;
+  background:#fff;
+  border:3px solid var(--ink);
+  border-radius:18px;
+  box-shadow:0 4px 0 var(--ink);
+}
+.reveal.show{
+  visibility:visible;
+  animation:pop .5s;
+}
+.reveal.good{background:var(--good-bg)}
+.reveal.bad{background:var(--bad-bg)}
+.r-emoji{font-size:clamp(1.6rem,5.2vh,2.6rem);line-height:1}
+.r-name{
+  font-size:clamp(1.05rem,3.2vh,1.8rem);
+  font-weight:900;
+}
+.r-pts{
+  font-size:clamp(1.1rem,3.4vh,2rem);
+  font-weight:900;
+  padding:1px 14px;
+  border-radius:999px;
+  color:#fff;
+  border:3px solid var(--ink);
+}
+.reveal.good .r-pts{background:var(--good)}
+.reveal.bad .r-pts{background:var(--red)}
+main{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:clamp(130px,16vw,200px) minmax(0,1fr) clamp(130px,16vw,200px);
+  gap:14px;
+  width:100%;
+  max-width:1280px;
+  margin:0 auto;
+  padding:clamp(8px,1.6vh,14px) 14px clamp(10px,2vh,18px);
+}
+.team{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  height:100%;
+  background:#fff;
+  border:3px solid var(--ink);
+  border-radius:22px;
+  box-shadow:0 5px 0 var(--ink);
+  padding:0 8px 8px;
+  text-align:center;
+  overflow:hidden;
+  transition:box-shadow .25s;
+}
+.team.a{--team:var(--a)}
+.team.b{--team:var(--b)}
+.team.active{
+  box-shadow:0 5px 0 var(--ink),0 0 0 6px color-mix(in srgb,var(--team) 45%,transparent);
+}
+.team.active .badge{animation:glow 1s infinite alternate}
+@keyframes glow{
+  from{filter:brightness(1)}
+  to{filter:brightness(1.25)}
+}
+.badge{
+  flex:none;
+  margin:0 -8px 6px;
+  padding:5px 6px;
+  font-size:clamp(1rem,2.6vh,1.3rem);
+  font-weight:900;
+  color:#fff;
+  background:var(--team);
+  border-bottom:3px solid var(--ink);
+}
+.stage{
+  flex:1;
+  min-height:0;
+  display:flex;
+  padding:4px;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 18px,rgba(42,29,51,.04) 18px 19px),
+    linear-gradient(180deg,#f4fbff,#e3f1fb);
+  border-radius:14px;
+  border:3px dashed rgba(42,29,51,.2);
+}
+.body-svg{
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.fillg{
+  transition:transform 1s cubic-bezier(.3,1.25,.5,1);
+}
+.wave{
+  animation:wave 1.6s linear infinite;
+}
+@keyframes wave{
+  from{transform:translateX(-50px)}
+  to{transform:translateX(0)}
+}
+.outline{
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:3.5;
+  stroke-linejoin:round;
+}
+.face{
+  fill:none;
+  stroke:var(--ink);
+  stroke-width:2.6;
+  stroke-linecap:round;
+}
+.eye{fill:var(--ink)}
+.shine{fill:rgba(255,255,255,.55)}
+.hp-num{
+  flex:none;
+  margin-top:6px;
+  font-size:clamp(1.4rem,4vh,2.2rem);
+  font-weight:900;
+  line-height:1;
+}
+.hp-num small{
+  font-size:.85rem;
+  color:var(--muted);
+  font-weight:700;
+}
+.bar{
+  flex:none;
+  height:10px;
+  margin:6px 4px 0;
+  border-radius:999px;
+  border:2px solid var(--ink);
+  background:#eee;
+  overflow:hidden;
+}
+.bar i{
+  display:block;
+  height:100%;
+  width:60%;
+  background:linear-gradient(90deg,#ff7a85,var(--red));
+  transition:width 1s cubic-bezier(.3,1.25,.5,1);
+}
+.delta{
+  flex:none;
+  height:1.6rem;
+  margin-top:4px;
+  font-weight:900;
+  font-size:1.25rem;
+}
+.delta.up{color:var(--good);animation:pop .5s}
+.delta.down{color:var(--red-dark);animation:pop .5s}
+@keyframes pop{
+  0%{transform:scale(.3);opacity:0}
+  60%{transform:scale(1.3)}
+  100%{transform:scale(1);opacity:1}
+}
+.team.hit{animation:shake .5s}
+.team.cheer{animation:hop .5s}
+@keyframes shake{
+  0%,100%{translate:0}
+  20%{translate:-8px}
+  40%{translate:8px}
+  60%{translate:-5px}
+  80%{translate:5px}
+}
+@keyframes hop{
+  0%,100%{translate:0 0}
+  40%{translate:0 -10px}
+}
+#grid{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  grid-template-rows:repeat(5,minmax(0,1fr));
+  gap:clamp(6px,1.4vh,12px);
+  min-height:0;
+  height:100%;
+}
+.card{
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  container-type:size;
+  perspective:800px;
+  cursor:pointer;
+  border:0;
+  padding:0;
+  background:none;
+  font:inherit;
+}
+.card:focus-visible{
+  outline:4px solid var(--ink);
+  outline-offset:3px;
+  border-radius:16px;
+}
+.inner{
+  position:relative;
+  width:100%;
+  height:100%;
+  transform-style:preserve-3d;
+  transition:transform .7s cubic-bezier(.4,1.4,.5,1);
+}
+.card.flipped .inner{transform:rotateY(180deg)}
+.card:not(.flipped):not(:disabled):hover .inner{transform:translateY(-4px) rotate(-2deg) scale(1.03)}
+.side{
+  position:absolute;
+  inset:0;
+  border-radius:16px;
+  backface-visibility:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  text-align:center;
+  border:3px solid var(--ink);
+  box-shadow:0 4px 0 var(--ink);
+  overflow:hidden;
+}
+.front{
+  background:
+    radial-gradient(circle at 25% 20%,rgba(255,255,255,.55) 0 8px,transparent 9px),
+    radial-gradient(circle at 78% 80%,rgba(255,255,255,.4) 0 12px,transparent 13px),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 9px,transparent 9px 18px),
+    linear-gradient(160deg,#ffe27a,var(--gold-edge));
+}
+.q{
+  height:56%;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#fff;
+  border:3px solid var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:min(30cqh,38cqw);
+  font-weight:900;
+  color:var(--red);
+}
+.num{
+  font-size:min(12cqh,.85rem);
+  font-weight:900;
+}
+.back{
+  transform:rotateY(180deg);
+  background:linear-gradient(180deg,#fff 0%,var(--good-bg) 100%);
+  justify-content:flex-start;
+  gap:0;
+}
+.card.bad .back{
+  background:linear-gradient(180deg,#fff 0%,var(--bad-bg) 100%);
+}
+.ribbon{
+  flex:none;
+  width:100%;
+  padding:3px 0;
+  font-weight:900;
+  font-size:max(.7rem,min(13cqh,14cqw));
+  color:#fff;
+  background:var(--good);
+  border-bottom:3px solid var(--ink);
+}
+.card.bad .ribbon{background:var(--red)}
+.emoji{
+  flex:1;
+  display:flex;
+  align-items:center;
+  font-size:min(34cqh,46cqw);
+  line-height:1;
+  filter:drop-shadow(0 3px 0 rgba(42,29,51,.18));
+}
+.name{
+  flex:none;
+  font-size:max(.68rem,min(12cqh,14cqw));
+  font-weight:800;
+  line-height:1.1;
+  padding:0 4px 5px;
+}
+.card:disabled{cursor:default}
+#overlay{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(42,29,51,.7);
+  z-index:10;
+  padding:16px;
+  overflow:hidden;
+}
+#overlay.show{display:flex}
+.modal{
+  position:relative;
+  z-index:2;
+  background:#fff;
+  border-radius:30px;
+  padding:30px 38px;
+  text-align:center;
+  max-width:440px;
+  border:5px solid var(--ink);
+  box-shadow:0 10px 0 var(--ink);
+  animation:pop .6s;
+}
+.modal h2{
+  margin:0 0 8px;
+  font-size:2.2rem;
+}
+.modal p{
+  margin:6px 0;
+  font-size:1.2rem;
+  font-weight:700;
+}
+button.btn{
+  margin-top:16px;
+  font:inherit;
+  font-weight:900;
+  font-size:1.2rem;
+  padding:11px 30px;
+  border:3px solid var(--ink);
+  border-radius:999px;
+  background:var(--red);
+  color:#fff;
+  box-shadow:0 5px 0 var(--ink);
+  cursor:pointer;
+}
+button.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button.btn:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.bit{
+  position:absolute;
+  top:-40px;
+  font-size:2rem;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(115vh) rotate(540deg)}
+}
+@media (max-width:820px){
+  main{
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:clamp(150px,24vh,220px) minmax(0,1fr);
+    gap:10px;
+    padding:8px 8px 12px;
+  }
+  #grid{
+    grid-column:1 / -1;
+    grid-row:2;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    grid-template-rows:repeat(6,minmax(0,1fr));
+  }
+  .bar{display:none}
+  #left{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .inner,.fillg,.team,.bar i{transition:none}
+  .wave,.title .heart,.team.active .badge{animation:none}
+  .team.hit,.team.cheer{animation:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title"><span class="heart">❤️</span> Is it good for your health? <span class="heart">🍎</span></h1>
+  <div class="row">
+  <div id="status"></div>
+  <div id="reveal" class="reveal"><span class="r-emoji" id="rEmoji"></span><span class="r-name" id="rName"></span><span class="r-pts" id="rPts"></span></div>
+  <div id="left"></div>
+  </div>
+</header>
+
+<main>
+  <section class="team a" id="team0">
+    <div class="badge">Team 1</div>
+    <div class="stage">
+      <svg class="body-svg" viewBox="0 0 100 216" role="img" aria-label="Team 1 body">
+        <defs>
+          <linearGradient id="grad0" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff6b78"/>
+            <stop offset=".5" stop-color="#ee3b4a"/>
+            <stop offset="1" stop-color="#c91f33"/>
+          </linearGradient>
+          <clipPath id="clip0">
+            <circle cx="50" cy="20" r="16"/>
+            <rect x="30" y="42" width="40" height="82" rx="14"/>
+            <rect x="10" y="46" width="15" height="72" rx="7.5"/>
+            <rect x="75" y="46" width="15" height="72" rx="7.5"/>
+            <rect x="31" y="118" width="17" height="92" rx="8.5"/>
+            <rect x="52" y="118" width="17" height="92" rx="8.5"/>
+          </clipPath>
+        </defs>
+        <rect x="30" y="42" width="40" height="82" rx="14" fill="#fff"/>
+        <circle cx="50" cy="20" r="16" fill="#fff"/>
+        <rect x="10" y="46" width="15" height="72" rx="7.5" fill="#fff"/>
+        <rect x="75" y="46" width="15" height="72" rx="7.5" fill="#fff"/>
+        <rect x="31" y="118" width="17" height="92" rx="8.5" fill="#fff"/>
+        <rect x="52" y="118" width="17" height="92" rx="8.5" fill="#fff"/>
+        <g clip-path="url(#clip0)">
+          <g class="fillg" id="fill0" style="transform:translateY(88px)">
+            <g class="wave"><path d="M-50 0 q12.5 -10 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V12 H-50 Z" fill="url(#grad0)"/></g>
+            <rect x="0" y="0" width="100" height="240" fill="url(#grad0)"/>
+          </g>
+          <rect class="shine" x="34" y="46" width="5" height="60" rx="2.5"/>
+        </g>
+        <g class="outline">
+          <circle cx="50" cy="20" r="16"/>
+          <rect x="30" y="42" width="40" height="82" rx="14"/>
+          <rect x="10" y="46" width="15" height="72" rx="7.5"/>
+          <rect x="75" y="46" width="15" height="72" rx="7.5"/>
+          <rect x="31" y="118" width="17" height="92" rx="8.5"/>
+          <rect x="52" y="118" width="17" height="92" rx="8.5"/>
+        </g>
+        <circle class="eye" cx="44" cy="17" r="2.4"/>
+        <circle class="eye" cx="56" cy="17" r="2.4"/>
+        <path class="face" id="mouth0" d="M43 25 Q50 30 57 25"/>
+      </svg>
+    </div>
+    <div class="hp-num"><span id="hp0">60</span><small> / 100 HP</small></div>
+    <div class="bar"><i id="bar0"></i></div>
+    <div class="delta" id="delta0"></div>
+  </section>
+
+  <section id="grid" aria-label="Activity cards"></section>
+
+  <section class="team b" id="team1">
+    <div class="badge">Team 2</div>
+    <div class="stage">
+      <svg class="body-svg" viewBox="0 0 100 216" role="img" aria-label="Team 2 body">
+        <defs>
+          <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff6b78"/>
+            <stop offset=".5" stop-color="#ee3b4a"/>
+            <stop offset="1" stop-color="#c91f33"/>
+          </linearGradient>
+          <clipPath id="clip1">
+            <circle cx="50" cy="20" r="16"/>
+            <rect x="30" y="42" width="40" height="82" rx="14"/>
+            <rect x="10" y="46" width="15" height="72" rx="7.5"/>
+            <rect x="75" y="46" width="15" height="72" rx="7.5"/>
+            <rect x="31" y="118" width="17" height="92" rx="8.5"/>
+            <rect x="52" y="118" width="17" height="92" rx="8.5"/>
+          </clipPath>
+        </defs>
+        <rect x="30" y="42" width="40" height="82" rx="14" fill="#fff"/>
+        <circle cx="50" cy="20" r="16" fill="#fff"/>
+        <rect x="10" y="46" width="15" height="72" rx="7.5" fill="#fff"/>
+        <rect x="75" y="46" width="15" height="72" rx="7.5" fill="#fff"/>
+        <rect x="31" y="118" width="17" height="92" rx="8.5" fill="#fff"/>
+        <rect x="52" y="118" width="17" height="92" rx="8.5" fill="#fff"/>
+        <g clip-path="url(#clip1)">
+          <g class="fillg" id="fill1" style="transform:translateY(88px)">
+            <g class="wave"><path d="M-50 0 q12.5 -10 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V12 H-50 Z" fill="url(#grad1)"/></g>
+            <rect x="0" y="0" width="100" height="240" fill="url(#grad1)"/>
+          </g>
+          <rect class="shine" x="34" y="46" width="5" height="60" rx="2.5"/>
+        </g>
+        <g class="outline">
+          <circle cx="50" cy="20" r="16"/>
+          <rect x="30" y="42" width="40" height="82" rx="14"/>
+          <rect x="10" y="46" width="15" height="72" rx="7.5"/>
+          <rect x="75" y="46" width="15" height="72" rx="7.5"/>
+          <rect x="31" y="118" width="17" height="92" rx="8.5"/>
+          <rect x="52" y="118" width="17" height="92" rx="8.5"/>
+        </g>
+        <circle class="eye" cx="44" cy="17" r="2.4"/>
+        <circle class="eye" cx="56" cy="17" r="2.4"/>
+        <path class="face" id="mouth1" d="M43 25 Q50 30 57 25"/>
+      </svg>
+    </div>
+    <div class="hp-num"><span id="hp1">60</span><small> / 100 HP</small></div>
+    <div class="bar"><i id="bar1"></i></div>
+    <div class="delta" id="delta1"></div>
+  </section>
+</main>
+
+<div id="overlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 id="winTitle"></h2>
+    <p id="winScore"></p>
+    <button class="btn" id="again">Play again</button>
+  </div>
+</div>
+
+<script>
+const ACTIVITIES=[
+  ["Eat vegetables","🥦",10],
+  ["Eat fruit","🍎",10],
+  ["Drink water","💧",10],
+  ["Exercise for 30 minutes","🏃",20],
+  ["Sleep 8 hours","😴",20],
+  ["Eat a healthy breakfast","🥣",10],
+  ["Wash your hands","🧼",5],
+  ["Go for a walk","🚶",10],
+  ["Brush your teeth","🪥",5],
+  ["Play sports with friends","⚽",20],
+  ["Eat fish","🐟",10],
+  ["Stretch your body","🤸",5],
+  ["Laugh with friends","😂",10],
+  ["Rest when you feel tired","🛌",10],
+  ["Eat a balanced meal","🍱",20],
+  ["Smoke cigarettes","🚬",-20],
+  ["Eat too much candy","🍬",-10],
+  ["Sleep only 3 hours","🌙",-20],
+  ["Drink too much soda","🥤",-10],
+  ["Never exercise","🛋️",-10],
+  ["Eat junk food every day","🍔",-20],
+  ["Stay up all night","📱",-20],
+  ["Skip breakfast","🥪",-5],
+  ["Sit all day","🪑",-10],
+  ["Eat too much fast food","🍟",-10],
+  ["Forget to wash your hands","🦠",-10],
+  ["Drink very little water","🏜️",-20],
+  ["Eat too much salty food","🧂",-10],
+  ["Never brush your teeth","🦷",-10],
+  ["Stay indoors all day","🌫️",-5]
+];
+
+const START_HP=60;
+const MAX_HP=100;
+const BODY_H=220;
+const grid=document.getElementById("grid");
+const statusEl=document.getElementById("status");
+const leftEl=document.getElementById("left");
+const overlay=document.getElementById("overlay");
+
+let hp,turn,revealed,locked,deck;
+
+function shuffle(list){
+  const a=list.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function mouthFor(v){
+  if(v>=70)return "M41 24 Q50 34 59 24";
+  if(v>=45)return "M43 26 Q50 30 57 26";
+  if(v>=25)return "M43 28 L57 28";
+  return "M43 31 Q50 24 57 31";
+}
+
+function render(){
+  for(let t=0;t<2;t++){
+    document.getElementById("fill"+t).style.transform="translateY("+((1-hp[t]/MAX_HP)*BODY_H)+"px)";
+    document.getElementById("bar"+t).style.width=hp[t]+"%";
+    document.getElementById("hp"+t).textContent=hp[t];
+    document.getElementById("mouth"+t).setAttribute("d",mouthFor(hp[t]));
+    document.getElementById("team"+t).classList.toggle("active",t===turn&&revealed<deck.length);
+  }
+  leftEl.textContent=(deck.length-revealed)+" cards left";
+}
+
+function setStatus(){
+  if(revealed>=deck.length){
+    statusEl.textContent="All cards revealed!";
+    statusEl.style.background="#555";
+    return;
+  }
+  statusEl.textContent="Team "+(turn+1)+", pick a card!";
+  statusEl.style.background=turn===0?"var(--a)":"var(--b)";
+}
+
+function showDelta(team,pts){
+  const el=document.getElementById("delta"+team);
+  el.textContent=(pts>0?"+":"")+pts+" HP";
+  el.className="delta "+(pts>0?"up":"down");
+  const panel=document.getElementById("team"+team);
+  const cls=pts>0?"cheer":"hit";
+  panel.classList.remove("hit","cheer");
+  void panel.offsetWidth;
+  panel.classList.add(cls);
+}
+
+function clearDeltas(){
+  for(let t=0;t<2;t++){
+    const el=document.getElementById("delta"+t);
+    el.textContent="";
+    el.className="delta";
+  }
+}
+
+function pick(card,item){
+  if(locked||card.classList.contains("flipped"))return;
+  locked=true;
+  clearDeltas();
+  card.classList.add("flipped");
+  card.disabled=true;
+  const pts=item[2];
+  const rv=document.getElementById("reveal");
+  document.getElementById("rEmoji").textContent=item[1];
+  document.getElementById("rName").textContent="Team "+(turn+1)+": "+item[0];
+  document.getElementById("rPts").textContent=(pts>0?"+":"")+pts+" HP";
+  rv.className="reveal show "+(pts>0?"good":"bad");
+  hp[turn]=Math.max(0,Math.min(MAX_HP,hp[turn]+pts));
+  showDelta(turn,pts);
+  revealed++;
+  render();
+  setTimeout(()=>{
+    if(revealed>=deck.length){
+      finish();
+      return;
+    }
+    turn=1-turn;
+    locked=false;
+    setStatus();
+    render();
+  },1800);
+}
+
+function confetti(){
+  const items=["🍎","🥦","💧","⚽","❤️","🏃","🐟","🌟","😂"];
+  for(let i=0;i<40;i++){
+    const s=document.createElement("span");
+    s.className="bit";
+    s.textContent=items[i%items.length];
+    s.style.left=Math.random()*100+"%";
+    s.style.animationDuration=(2.5+Math.random()*3)+"s";
+    s.style.animationDelay=(Math.random()*1.5)+"s";
+    overlay.appendChild(s);
+  }
+}
+
+function finish(){
+  setStatus();
+  render();
+  const title=document.getElementById("winTitle");
+  if(hp[0]===hp[1]){
+    title.textContent="🤝 It's a tie!";
+  }else{
+    title.textContent="🏆 Team "+(hp[0]>hp[1]?1:2)+" wins!";
+  }
+  document.getElementById("winScore").textContent="Team 1: "+hp[0]+" HP  |  Team 2: "+hp[1]+" HP";
+  overlay.querySelectorAll(".bit").forEach(n=>n.remove());
+  overlay.classList.add("show");
+  confetti();
+  document.getElementById("again").focus();
+}
+
+function start(){
+  hp=[START_HP,START_HP];
+  turn=0;
+  revealed=0;
+  locked=false;
+  deck=shuffle(ACTIVITIES);
+  grid.innerHTML="";
+  overlay.classList.remove("show");
+  overlay.querySelectorAll(".bit").forEach(n=>n.remove());
+  document.getElementById("reveal").className="reveal";
+  clearDeltas();
+  deck.forEach((item,i)=>{
+    const card=document.createElement("button");
+    card.type="button";
+    card.className="card"+(item[2]<0?" bad":"");
+    card.setAttribute("aria-label","Hidden card "+(i+1));
+    card.innerHTML=
+      '<div class="inner">'+
+        '<div class="side front"><div class="q">?</div><div class="num">'+(i+1)+'</div></div>'+
+        '<div class="side back">'+
+          '<div class="ribbon">'+(item[2]>0?"👍 +":"👎 ")+item[2]+' HP</div>'+
+          '<div class="emoji">'+item[1]+'</div>'+
+          '<div class="name">'+item[0]+'</div>'+
+        '</div>'+
+      '</div>';
+    card.addEventListener("click",()=>pick(card,item));
+    grid.appendChild(card);
+  });
+  setStatus();
+  render();
+}
+
+document.getElementById("again").addEventListener("click",start);
+start();
+</script>
+</body>
+</html>
