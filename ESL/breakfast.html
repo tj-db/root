@@ -188,67 +188,72 @@
     }
 
     /* Revealed slice from breakfast.webp */
-.card-back {
-  transform: rotateY(180deg);
-  background-image: url("breakfast.webp");
-  background-size: 600% 200%;
-  background-repeat: no-repeat;
-  /* Base slice position + optional fine-tune nudge */
-  background-position:
-    calc(var(--slice-x, 0%) + var(--nudge-x, 0px))
-    calc(100% + var(--nudge-y, 0px));
-  border: 3px solid rgba(0, 0, 0, 0.08);
-}
+    .card-back {
+      transform: rotateY(180deg);
+      background-image: url("breakfast.webp");
+      background-size: 600% 200%;
+      background-repeat: no-repeat;
+      /* Base slice position + optional fine-tune nudge */
+      background-position:
+        calc(var(--slice-x, 0%) + var(--nudge-x, 0px))
+        calc(100% + var(--nudge-y, 0px));
+      border: 3px solid rgba(0, 0, 0, 0.08);
+    }
 
-.item-pancakes { --slice-x: 0%;   --nudge-x: 0px; --nudge-y: 10px; }
-.item-bread    { --slice-x: 20%;  --nudge-x: 0px; --nudge-y: 10px; }
-.item-cereal   { --slice-x: 40%;  --nudge-x: 0px; --nudge-y: 10px; }
-.item-congee   { --slice-x: 60%;  --nudge-x: 0px; --nudge-y: 10px; }
-.item-juice    { --slice-x: 80%;  --nudge-x: 0px; --nudge-y: 10px; }
-.item-milk     { --slice-x: 100%; --nudge-x: 0px; --nudge-y: 10px; }
-
-    /* Per-item accents + exact crop positions */
+    /* Per-item accents + slice offsets + fine-tune nudges */
     .item-pancakes {
       --accent-light: #fff6cf;
       --accent: #ffd95a;
       --accent-border: #e5b82e;
+      --slice-x: 0%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-pancakes .card-back { background-position: 0% 100%; }
 
     .item-bread {
       --accent-light: #f2e8ff;
       --accent: #c5a3ff;
       --accent-border: #996be8;
+      --slice-x: 20%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-bread .card-back { background-position: 20% 100%; }
 
     .item-cereal {
       --accent-light: #ffe6f2;
       --accent: #ff9ec9;
       --accent-border: #e06aa0;
+      --slice-x: 40%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-cereal .card-back { background-position: 40% 100%; }
 
     .item-congee {
       --accent-light: #e3fbf2;
       --accent: #8be3c4;
       --accent-border: #4db894;
+      --slice-x: 60%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-congee .card-back { background-position: 60% 100%; }
 
     .item-juice {
       --accent-light: #fff0d9;
       --accent: #ffbe6b;
       --accent-border: #e08e2b;
+      --slice-x: 80%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-juice .card-back { background-position: 80% 100%; }
 
     .item-milk {
       --accent-light: #e3f3ff;
       --accent: #8acaff;
       --accent-border: #4b9ee0;
+      --slice-x: 100%;
+      --nudge-x: 0px;
+      --nudge-y: 0px;
     }
-    .item-milk .card-back { background-position: 100% 100%; }
   </style>
 </head>
 <body>
