@@ -188,13 +188,24 @@
     }
 
     /* Revealed slice from breakfast.webp */
-    .card-back {
-      transform: rotateY(180deg);
-      background-image: url("breakfast.webp");
-      background-size: 600% 200%;
-      background-repeat: no-repeat;
-      border: 3px solid rgba(0, 0, 0, 0.08);
-    }
+.card-back {
+  transform: rotateY(180deg);
+  background-image: url("breakfast.webp");
+  background-size: 600% 200%;
+  background-repeat: no-repeat;
+  /* Base slice position + optional fine-tune nudge */
+  background-position:
+    calc(var(--slice-x, 0%) + var(--nudge-x, 0px))
+    calc(100% + var(--nudge-y, 0px));
+  border: 3px solid rgba(0, 0, 0, 0.08);
+}
+
+.item-pancakes { --slice-x: 0%;   --nudge-x: 0px; --nudge-y: 0px; }
+.item-bread    { --slice-x: 20%;  --nudge-x: 0px; --nudge-y: 0px; }
+.item-cereal   { --slice-x: 40%;  --nudge-x: 0px; --nudge-y: 0px; }
+.item-congee   { --slice-x: 60%;  --nudge-x: 0px; --nudge-y: 0px; }
+.item-juice    { --slice-x: 80%;  --nudge-x: 0px; --nudge-y: 0px; }
+.item-milk     { --slice-x: 100%; --nudge-x: 0px; --nudge-y: 0px; }
 
     /* Per-item accents + exact crop positions */
     .item-pancakes {
