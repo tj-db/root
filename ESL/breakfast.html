@@ -246,11 +246,12 @@
   <div class="controls">
     <span class="status" id="status">0 / 6 revealed</span>
     <button class="btn" type="button" id="revealAllBtn">Reveal All</button>
+    <button class="btn secondary" type="button" id="shuffleBtn">Shuffle</button>
     <button class="btn secondary" type="button" id="resetBtn">Hide All</button>
   </div>
 
   <main class="grid" id="grid" aria-label="Breakfast options">
-    <div class="option-card item-pancakes" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 1, click to reveal">
+    <div class="option-card item-pancakes" data-label="Pancakes" data-slot="1" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 1, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -260,7 +261,7 @@
       </div>
     </div>
 
-    <div class="option-card item-bread" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 2, click to reveal">
+    <div class="option-card item-bread" data-label="Bread" data-slot="2" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 2, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -270,7 +271,7 @@
       </div>
     </div>
 
-    <div class="option-card item-cereal" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 3, click to reveal">
+    <div class="option-card item-cereal" data-label="Cereal" data-slot="3" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 3, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -280,7 +281,7 @@
       </div>
     </div>
 
-    <div class="option-card item-congee" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 4, click to reveal">
+    <div class="option-card item-congee" data-label="Congee" data-slot="4" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 4, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -290,7 +291,7 @@
       </div>
     </div>
 
-    <div class="option-card item-juice" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 5, click to reveal">
+    <div class="option-card item-juice" data-label="Juice" data-slot="5" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 5, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -300,7 +301,7 @@
       </div>
     </div>
 
-    <div class="option-card item-milk" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 6, click to reveal">
+    <div class="option-card item-milk" data-label="Milk" data-slot="6" role="button" tabindex="0" aria-pressed="false" aria-label="Hidden breakfast option 6, click to reveal">
       <div class="card-inner">
         <div class="card-face card-front">
           <div class="mystery-badge">?</div>
@@ -312,33 +313,44 @@
   </main>
 
   <script>
+    const grid = document.getElementById("grid");
     const cards = Array.from(document.querySelectorAll(".option-card"));
     const statusEl = document.getElementById("status");
     const revealAllBtn = document.getElementById("revealAllBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
     const resetBtn = document.getElementById("resetBtn");
-
-    const labels = ["Pancakes", "Bread", "Cereal", "Congee", "Juice", "Milk"];
 
     function updateStatus() {
       const count = cards.filter((c) => c.classList.contains("revealed")).length;
       statusEl.textContent = `${count} / ${cards.length} revealed`;
     }
 
-    function setRevealed(card, index, revealed) {
+    function setRevealed(card, revealed) {
+      const label = card.dataset.label;
+      const slot = card.dataset.slot;
       card.classList.toggle("revealed", revealed);
       card.setAttribute("aria-pressed", String(revealed));
       card.setAttribute(
         "aria-label",
         revealed
-          ? `${labels[index]} revealed, click to hide`
-          : `Hidden breakfast option ${index + 1}, click to reveal`
+          ? `${label} revealed, click to hide`
+          : `Hidden breakfast option ${slot}, click to reveal`
       );
     }
 
-    cards.forEach((card, index) => {
+    function shuffleCards() {
+      const order = cards.slice();
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      order.forEach((card) => grid.appendChild(card));
+    }
+
+    cards.forEach((card) => {
       const toggle = () => {
         const next = !card.classList.contains("revealed");
-        setRevealed(card, index, next);
+        setRevealed(card, next);
         updateStatus();
       };
 
@@ -352,12 +364,16 @@
     });
 
     revealAllBtn.addEventListener("click", () => {
-      cards.forEach((card, i) => setRevealed(card, i, true));
+      cards.forEach((card) => setRevealed(card, true));
       updateStatus();
     });
 
+    shuffleBtn.addEventListener("click", () => {
+      shuffleCards();
+    });
+
     resetBtn.addEventListener("click", () => {
-      cards.forEach((card, i) => setRevealed(card, i, false));
+      cards.forEach((card) => setRevealed(card, false));
       updateStatus();
     });
   </script>
