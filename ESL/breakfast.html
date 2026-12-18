@@ -196,7 +196,7 @@
       /* Base slice position + optional fine-tune nudge */
       background-position:
         calc(var(--slice-x, 0%) + var(--nudge-x, 0px))
-        calc(100% + var(--nudge-y, 0px));
+        calc(var(--pos-y, 90%) + var(--nudge-y, 0px));
       border: 3px solid rgba(0, 0, 0, 0.08);
     }
 
@@ -206,6 +206,7 @@
       --accent: #ffd95a;
       --accent-border: #e5b82e;
       --slice-x: 0%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
@@ -215,6 +216,7 @@
       --accent: #c5a3ff;
       --accent-border: #996be8;
       --slice-x: 20%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
@@ -224,6 +226,7 @@
       --accent: #ff9ec9;
       --accent-border: #e06aa0;
       --slice-x: 40%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
@@ -233,6 +236,7 @@
       --accent: #8be3c4;
       --accent-border: #4db894;
       --slice-x: 60%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
@@ -242,6 +246,7 @@
       --accent: #ffbe6b;
       --accent-border: #e08e2b;
       --slice-x: 80%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
@@ -251,6 +256,7 @@
       --accent: #8acaff;
       --accent-border: #4b9ee0;
       --slice-x: 100%;
+      --pos-y: 90%;
       --nudge-x: 0px;
       --nudge-y: 0px;
     }
