@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grid Board</title>
+<meta name="claude:search" content="A six by four sci-fi game board set into a dim industrial metal floor. Armored tiles show neon cyan arrows and crackling gold stars, with cables, hazard stripes and pulsing lights. The layout is randomized on each load.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#151b23;color-scheme:dark}
+svg{display:block;width:100%;height:100%;overflow:visible}
+.fx{position:fixed;inset:0;pointer-events:none}
+.shade{background:radial-gradient(ellipse at 50% 45%,transparent 40%,#03060bd9 100%)}
+.cool{background:radial-gradient(circle at 50% 20%,#8fd8ff24,transparent 45%);mix-blend-mode:screen;animation:breathe 7s ease-in-out infinite}
+.warm{background:radial-gradient(circle at 96% 92%,#ff4a2a55,transparent 30%),radial-gradient(circle at 3% 96%,#ff7a2a26,transparent 25%);mix-blend-mode:screen;animation:breathe 4s ease-in-out infinite}
+.tile{animation:boot .8s ease-out backwards;animation-delay:var(--d)}
+.neon{fill:#c8f8ff;stroke:#28c8ff;stroke-width:5;stroke-linejoin:round;filter:drop-shadow(0 0 5px #22bfff) drop-shadow(0 0 16px #0a86d8);animation:chase 1.5s ease-in-out infinite;animation-delay:var(--t)}
+.strip{stroke:#55dcff;stroke-width:3.5;stroke-linecap:round;filter:drop-shadow(0 0 5px #22bfff);animation:breathe 2.4s ease-in-out infinite;animation-delay:var(--d)}
+.gold{fill:none;stroke:#ffe59a;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ffb420) drop-shadow(0 0 14px #e08200);animation:flicker 3.1s linear infinite;animation-delay:var(--d)}
+.zap{fill:#ffe59a;filter:drop-shadow(0 0 5px #ffb420);animation:zap 1.3s steps(1) infinite;animation-delay:var(--t)}
+.pool{animation:breathe 3.1s ease-in-out infinite;animation-delay:var(--d)}
+.bracket{fill:none;stroke:#7fe6ff;stroke-width:4;filter:drop-shadow(0 0 7px #22bfff);animation:breathe 3s ease-in-out infinite}
+.led{fill:#ff4b32;filter:drop-shadow(0 0 8px #ff2a10);animation:zap 2s steps(1) infinite}
+@keyframes boot{0%{opacity:0}30%{opacity:.8}45%{opacity:.2}}
+@keyframes breathe{50%{opacity:.45}}
+@keyframes chase{0%,100%{opacity:.4}40%{opacity:1}}
+@keyframes flicker{0%,100%,48%,54%{opacity:1}50%{opacity:.45}52%{opacity:.9}}
+@keyframes zap{0%,55%{opacity:1}56%,100%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1344 756" role="img" aria-label="Game Board">
+  <defs>
+    <linearGradient id="metal" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#59636f"/><stop offset=".5" stop-color="#39424e"/><stop offset="1" stop-color="#262e39"/></linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b333e"/><stop offset="1" stop-color="#3a444f"/></linearGradient>
+    <radialGradient id="amber"><stop stop-color="#ffb02e" stop-opacity=".4"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>
+    <pattern id="hazard" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="#171b20"/><rect width="9" height="18" fill="#c99a2c"/></pattern>
+    <pattern id="floor" width="224" height="210" patternUnits="userSpaceOnUse" x="20" y="10"><rect width="224" height="210" fill="#2b333e"/><path d="M0 0H224M0 0V210" stroke="#11161d" stroke-width="5"/><path d="M3 3H224M3 3V210" stroke="#ffffff14" stroke-width="1.5"/><g fill="#141a22" stroke="#66717e"><circle cx="16" cy="16" r="4"/><circle cx="208" cy="194" r="4"/></g></pattern>
+    <filter id="grit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3"/><feColorMatrix type="saturate" values="0"/></filter>
+  </defs>
+  <rect x="-1500" y="-1500" width="4344" height="3756" fill="url(#floor)"/>
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#0b0f15" stroke-width="13"><path d="M-20 108C50 110 115 70 120-30M-20 468C90 500 40 610 75 690S160 750 260 735M916-20C940 45 1070 35 1150-20"/></g>
+    <g stroke="#b4602c" stroke-width="3"><path d="M-20 101C45 102 106 66 111-30M-12 473C83 505 34 614 70 696M924-20C955 36 1060 28 1135-20"/></g>
+    <g stroke="#2d6488" stroke-width="4"><path d="M-20 122C62 122 133 80 134-30M-20 490C65 520 15 640 90 720S200 748 270 744"/></g>
+  </g>
+  <g stroke="#0d1218" stroke-width="3" fill="url(#metal)"><path d="M1255-20H1360V130H1285V90H1255zM1270 630H1360V760H1245V670H1270z"/></g>
+  <circle class="led" cx="1323" cy="13" r="5"/><circle class="led" cx="1307" cy="677" r="5"/>
+  <rect x="139" y="40" width="1066" height="674" rx="6" fill="#10151c" stroke="#66727f" stroke-width="3"/>
+  <path fill="url(#hazard)" d="M160 43h170v12H160zM1010 43h170v12h-170zM160 699h170v12H160zM1010 699h170v12h-170zM142 70h13v140h-13zM142 545h13v140h-13zM1189 70h13v140h-13zM1189 545h13v140h-13z"/>
+  <path class="bracket" d="M147 72V47H176M1168 47H1197V72M147 682V707H176M1168 707H1197V682"/>
+  <g id="grid"></g>
+  <rect x="-1500" y="-1500" width="4344" height="3756" filter="url(#grit)" opacity=".13" style="mix-blend-mode:overlay" pointer-events="none"/>
+</svg>
+<div class="fx cool"></div>
+<div class="fx warm"></div>
+<div class="fx shade"></div>
+<script>
+const ROWS = 4, COLS = 6, STAR_COUNT = 5;
+const DIRECTIONS = ["up", "right", "down", "left"];
+const ANGLES = { up: 0, right: 90, down: 180, left: 270 };
+
+function pickSpacedStarIndices(rows, cols, count) {
+  const all = Array.from({ length: rows * cols }, (_, i) => i);
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  const chosen = [];
+  const coord = i => [(i / cols) | 0, i % cols];
+  for (const idx of all) {
+    const [r1, c1] = coord(idx);
+    if (!chosen.some(o => {
+      const [r2, c2] = coord(o);
+      return Math.max(Math.abs(r1 - r2), Math.abs(c1 - c2)) < 2;
+    })) {
+      chosen.push(idx);
+      if (chosen.length === count) break;
+    }
+  }
+  return new Set(chosen);
+}
+
+const tileBase = `
+  <path d="M-70-75H70L82-63V63L70 75H-70L-82 63V-63Z" fill="url(#metal)" stroke="#0c1117" stroke-width="4"/>
+  <path d="M-68-71H68L78-61" fill="none" stroke="#aab7c655" stroke-width="2"/>
+  <path d="M-60-63H60V-52L70-42V42L60 52V63H-60V52L-70 42V-42L-60-52Z" fill="url(#plate)" stroke="#141a22" stroke-width="3"/>
+  <path d="M-72-48V-66H-52M52-66H72V-48M-72 48V66H-52M52 66H72V48" fill="none" stroke="#141a22" stroke-width="3"/>
+  <g fill="#8c99a8" stroke="#141a22" stroke-width="1.5"><circle cx="-69" cy="-62" r="3"/><circle cx="69" cy="-62" r="3"/><circle cx="-69" cy="62" r="3"/><circle cx="69" cy="62" r="3"/></g>`;
+
+function arrow(dir) {
+  const strips = dir === "up" || dir === "down" ? "M-15-69H15M-15 69H15" : "M-76-15V15M76-15V15";
+  const chevrons = [[-36, ".25s"], [2, "0s"]].map(([y, t]) =>
+    `<path class="neon" style="--t:${t}" d="M-40 ${y + 32}L0 ${y}L40 ${y + 32}V${y + 46}L0 ${y + 16}L-40 ${y + 46}Z"/>`
+  ).join("");
+  return `<path class="strip" d="${strips}"/><g transform="rotate(${ANGLES[dir]})" role="img" aria-label="Arrow ${dir}">${chevrons}</g>`;
+}
+
+function star() {
+  const bolts = [[-46, -28, -60], [45, -30, 55], [-49, 27, -120], [49, 27, 120], [2, 57, 180]].map(([x, y, a], n) =>
+    `<g transform="translate(${x} ${y}) rotate(${a})"><path class="zap" style="--t:-${n * .27}s" d="M-2-11L5-2L1-1L4 10L-5 0L-1-1Z"/></g>`
+  ).join("");
+  const points = "0,-52 14,-18 50,-15 23,9 31,45 0,26 -31,45 -23,9 -50,-15 -14,-18";
+  return `<circle class="pool" r="74" fill="url(#amber)"/>
+    <g role="img" aria-label="Star"><polygon class="gold" stroke-width="7" points="${points}"/><polygon class="gold" stroke-width="4" points="${points}" transform="translate(0 2) scale(.53)"/></g>${bolts}`;
+}
+
+function buildBoard() {
+  const grid = document.getElementById("grid");
+  const stars = pickSpacedStarIndices(ROWS, COLS, STAR_COUNT);
+  let html = "";
+  for (let i = 0; i < ROWS * COLS; i++) {
+    const row = (i / COLS) | 0, col = i % COLS;
+    let content = "";
+    if (stars.has(i)) content = star();
+    else if (Math.random() >= 0.3) content = arrow(DIRECTIONS[(Math.random() * DIRECTIONS.length) | 0]);
+    html += `<g transform="translate(${252 + col * 168} ${144 + row * 155.5})"><g class="tile" style="--d:${(row + col) * .09}s">${tileBase}${content}</g></g>`;
+  }
+  grid.innerHTML = html;
+}
+
+buildBoard();
+</script>
+</body>
+</html>
